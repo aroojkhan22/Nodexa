@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Nodexa • Inquiry workflows</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="wrap">
+      <strong
+        ><svg width="34" height="34" viewBox="0 0 36 36">
+          <path
+            d="M4 28V8h6l16 20h6V8M4 28l10-12M32 8L22 20"
+            fill="none"
+            stroke="coral"
+            stroke-width="5"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          /></svg
+        >Nodexa</strong
+      >
+      <nav>
+        <button id="flow" class="on">
+          <i data-lucide="workflow"></i>Workflow</button
+        ><button id="history"><i data-lucide="history"></i>Run history</button>
+      </nav>
+      <span class="mode" id="mode"></span><b class="avatar">AK</b>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="top">
+      <div>
+        <small>WORKSPACE &nbsp; / &nbsp; AUTOMATIONS</small>
+        <h1 id="heading">Client intake</h1>
+      </div>
+      <button class="primary" id="new">
+        <i data-lucide="plus"></i>New inquiry
+      </button>
+    </div>
+    <div id="view"></div>
+    <footer>
+      <span id="note"></span
+      ><button id="save"><i data-lucide="download"></i>Export run</button>
+    </footer>
+  </main>
+  <dialog id="modal">
+    <form id="form">
+      <div class="line">
+        <h2>New inquiry</h2>
+        <button type="button" id="close" aria-label="Close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <p>Start with a sample or enter your own client request.</p>
+      <label
+        >Client name<input
+          required
+          maxlength="80"
+          name="name"
+          value="Zara Malik" /></label
+      ><label
+        >Company<input
+          required
+          maxlength="80"
+          name="company"
+          value="Petal Studio"
+      /></label>
+      <label
+        >Message<textarea required maxlength="1200" name="message">
+We need a new online store for our skincare range with a fast mobile checkout. Can we launch in six weeks?</textarea
+        >
+      </label>
+      <label class="check"
+        ><input type="checkbox" name="fault" />Simulate a timeout on the first
+        attempt</label
+      >
+      <button class="primary" type="submit">
+        <i data-lucide="play"></i>Run workflow
+      </button>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</html>
