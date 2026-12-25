@@ -1,24 +1,142 @@
-# Nodexa
-A client inquiry moves through classification, reply drafting and human review. Approved drafts remain local. Nodexa has no mail transport.
+<div align="center">
 
-## Demo
-The static web folder runs a browser simulation. Run history is saved in localStorage. Use New inquiry, leave the sample or change it, select the timeout checkbox and click Run workflow. Inspect the Activity log after the automatic retry. Edit the draft, approve or reject it, open Run history and export JSON. A reload resumes a pending browser run when the page is opened again. Use fictional data.
+# ⬡ NODEXA
 
-## Run with Django
-Use Python 3.12 or newer. On Windows extract the archive, then double-click Start-Windows.bat. It creates a virtual environment, installs dependencies, migrates SQLite and opens the local server. Close with Ctrl+C. Manual setup inside a virtual environment works too.
+### Every inquiry has a workflow.
 
-    python -m pip install -r requirements.txt
-    python manage.py test
-    python launch.py
+![Python](https://img.shields.io/badge/Python-101820?style=for-the-badge&logo=python&logoColor=FF8652)
+![Django](https://img.shields.io/badge/Django-101820?style=for-the-badge&logo=django&logoColor=FF8652)
+![MCP](https://img.shields.io/badge/MCP-101820?style=for-the-badge&logoColor=FF8652)
+![Automation](https://img.shields.io/badge/Workflow_Automation-FF8652?style=for-the-badge&logoColor=white)
 
-Open http://127.0.0.1:8777/desk for the database-backed app. The root URL opens the independent browser demo. Local history starts empty. Add an inquiry to begin. Only the newest 100 records are shown.
+**Event-driven execution • Intelligent routing • Human approval**
 
-## Architecture
-- Django accepts events into a database table with a unique event key. The worker claims eligible rows using a conditional update and a four-minute lease. A stale worker cannot overwrite a newer result. Recovery can repeat a read-only tool call.
-- A transient error retries after 2 then 4 seconds. Three failures require manual retry. Review persists until a human decides. Approval never sends anything.
-- A separate MCP server exposes service_scope over stdio. The default worker calls it and fills a template. For optional model-directed tool calls, start Ollama with an installed tool-capable model, then set OLLAMA_MODEL to its name before launching. The model selects a service, the worker invokes the allowlisted tool, then the model drafts a reply. Check facts before approving.
-- To use MySQL 8 instead of SQLite, create an empty UTF-8 database and set MYSQL_HOST, MYSQL_DATABASE, MYSQL_USER and MYSQL_PASSWORD in the process environment before launching. Use a dedicated database user with migration privileges.
-- To enable the webhook, set HOOK_SECRET to a random private string in the launcher and client environments. Run python sample_event.py in a second terminal. It posts identical signed JSON twice. Expect 201 and 200 with the same ID. POST /hook verifies the raw body with HMAC-SHA256 using the X-Signature hex header. Refresh Run history to inspect the event.
-- This is a single-user local development system. Keep it on loopback. Before external deployment add authentication, tenant isolation, HTTPS, rate limits, timestamp validation, data retention controls and production process supervision.
+</div>
 
-The static demo does not connect to Django, MCP or Ollama. SQLite, MCP and template mode are the tested local defaults. MySQL and live model execution require separate setup.
+---
+
+![Nodexa Workflow](nodexa.jpg)
+
+## The problem
+
+A client sends an inquiry. Someone reads it, determines the service,
+looks up relevant information, writes a response and waits for approval.
+
+Now imagine doing that hundreds of times.
+
+Nodexa automates the repetitive parts of this process while keeping
+the final decision with a human.
+
+## ⚡ Anatomy of a workflow
+
+```mermaid
+flowchart LR
+    A[Inquiry Received] --> B[Classification]
+    B --> C[MCP Tool]
+    C --> D[Draft Reply]
+    D --> E{Approval}
+    E -->|Accept| F[Completed]
+    E -->|Reject| G[Rejected]
+    B -->|Failure| H[Retry]
+    H --> B
+
+    style A fill:#FF8652,color:#111
+    style D fill:#FF8652,color:#111
+    style F fill:#42D6A4,color:#111
+    style G fill:#EF6461,color:#fff
+```
+
+## Inside a workflow run
+
+> **Incoming request**
+>
+> We're opening a second design studio and need a website
+> with a project gallery and booking system.
+
+| Execution stage | Result |
+|---|---|
+| 01 — Receive | Client inquiry captured |
+| 02 — Understand | Website development identified |
+| 03 — Retrieve | Relevant service information |
+| 04 — Compose | Response draft prepared |
+| 05 — Review | Waiting for human approval |
+
+## What happens when something fails?
+
+Nodexa implements persistent execution and recovery mechanisms
+to keep workflow processing reliable.
+
+- **Idempotency** prevents duplicate incoming events.
+- **Job leases** protect work claimed by a worker.
+- **Automatic retries** handle transient failures.
+- **Persistent state** allows interrupted jobs to recover.
+- **Activity logs** make workflow decisions inspectable.
+
+Retry intervals are two and four seconds. Three failed attempts
+require manual intervention.
+
+## Inside the engine
+
+<details>
+<summary><b>Model Context Protocol</b></summary>
+
+A dedicated MCP server exposes the service_scope tool through
+stdio. The workflow worker retrieves structured service
+information before preparing a response.
+
+</details>
+
+<details>
+<summary><b>Intelligent drafting</b></summary>
+
+The default workflow uses local templates. Optional Ollama
+integration enables model-directed tool selection and response
+generation.
+
+</details>
+
+<details>
+<summary><b>Webhook security</b></summary>
+
+Incoming webhook requests support HMAC signatures and event
+deduplication.
+
+</details>
+
+## Run locally
+
+Requires Python 3.12+
+
+```bash
+python -m pip install -r requirements.txt
+python manage.py test
+python launch.py
+```
+
+| Environment | Address |
+|---|---|
+| Interactive sandbox | http://127.0.0.1:8777 |
+| Django application | http://127.0.0.1:8777/desk |
+
+## Try breaking it
+
+1. Create a new inquiry in the browser demo.
+2. Enable the timeout simulation.
+3. Run the workflow.
+4. Expand the activity log.
+5. Observe automatic recovery.
+6. Edit and approve the generated response.
+7. Export the execution history.
+
+> Approved drafts remain local. The demonstration does not send
+> external emails.
+
+---
+
+<div align="center">
+
+**Designed and developed by [Arooj Khan](https://github.com/aroojkhan22)**
+
+[Explore my work](https://arooj-portfolio-ivory.vercel.app/)
+
+</div>
