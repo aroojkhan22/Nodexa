@@ -6,7 +6,7 @@ const esc = (t) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const live = location.pathname === "/desk";
+const live = location.pathname === "/desk" || (location.hostname === "nodexa-drab.vercel.app" && !location.search.includes("demo=1"));
 const states = ["Queued", "Running", "Retrying"];
 const stages = [
   "Inquiry received",
@@ -131,9 +131,9 @@ function render() {
   $("heading").textContent = historyMode ? "Run history" : "Client intake";
   $("flow").classList.toggle("on", !historyMode);
   $("history").classList.toggle("on", historyMode);
-  $("mode").textContent = live ? "Local server" : "Browser demo";
+  $("mode").textContent = live ? "Cloud workspace" : "Browser demo";
   $("note").textContent =
-    (live ? "Django worker" : "Local templates") + " · No emails are sent";
+    (live ? "Cloud workflow" : "Local templates") + " · No emails are sent";
   $("save").style.display = historyMode || !rows.length ? "none" : "flex";
   if (!rows.length) {
     $("view").innerHTML =
@@ -399,7 +399,7 @@ function advance() {
 render();
 if (live) {
   refresh(true);
-  setInterval(() => refresh(), 1300);
+  setInterval(() => { if (!document.hidden && rows.some(r => states.includes(r.status))) refresh() }, 1300);
 } else {
   persist();
   setInterval(advance, 180);
