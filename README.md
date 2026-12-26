@@ -2,6 +2,8 @@
 
 # ⬡ NODEXA
 
+[![Live Demo](https://img.shields.io/badge/%E2%96%B6%20Live%20Demo-FF935D?style=for-the-badge)](https://nodexa-drab.vercel.app/)
+
 ### Every inquiry has a workflow.
 
 ![Python](https://img.shields.io/badge/Python-101820?style=for-the-badge&logo=python&logoColor=FF8652)
